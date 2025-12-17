@@ -122,7 +122,8 @@ const router = createRouter({
                 initTagFilter: route.query['tagFilter'],
                 initAmountFilter: route.query['amountFilter'],
                 initKeyword: route.query['keyword'],
-                initMatchMode: route.query['matchMode']
+                initMatchMode: route.query['matchMode'],
+                initTransactionId: route.query['id']
             })
         },
         {
