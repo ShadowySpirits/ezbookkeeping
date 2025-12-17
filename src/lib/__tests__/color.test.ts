@@ -14,10 +14,10 @@ describe('getContrastTextColor', () => {
 
 describe('getContrastIconColor', () => {
     it('uses the original icon color for the default light background', () => {
-        expect(getContrastIconColor('edddcd')).toBe('7f5e4b');
+        expect(getContrastIconColor('4fc3f7')).toBe('1976d2');
     });
 
     it('lightens a dark background with the original default opacity', () => {
-        expect(getContrastIconColor('7f5e4b')).toBe('ffffff99');
+        expect(getContrastIconColor('1976d2')).toBe('ffffff99');
     });
 });

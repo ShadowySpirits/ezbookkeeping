@@ -1,5 +1,5 @@
 /** Replacing the default style of framework7 **/
-.ios .navbar-inner {
+.md .navbar-inner {
     padding-top: calc(8px + var(--f7-safe-area-top));
     padding-bottom: 8px;
 }
@@ -9,11 +9,11 @@
     mask-image: linear-gradient(to bottom, black calc(50% + min(calc(var(--f7-navbar-height) - (76px - var(--f7-safe-area-top, 0px))), var(--f7-safe-area-top, 0px))), transparent 100%);
 }
 
-.ios .subnavbar {
+.md .subnavbar {
     padding-top: calc(var(--f7-typography-margin) / 2);
 }
 
-.ios .subnav-segmented-bar {
+.md .subnav-segmented-bar {
     margin-top: 0;
     margin-bottom: calc(var(--f7-typography-margin) / 2);
 }
@@ -26,15 +26,15 @@ i.icon.la, i.icon.las, i.icon.lab {
     font-size: var(--ebk-icon-font-size);
 }
 
-.ios .searchbar-icon:after {
+.md .searchbar-icon:after {
     font-size: var(--ebk-searchbar-icon-font-size);
 }
 
-.ios .searchbar-disable-button {
+.md .searchbar-disable-button {
     font-size: var(--ebk-searchbar-disable-button-font-size);
 }
 
-.ios .toolbar .link {
+.md .toolbar .link {
     padding: 0 6px;
 }
 
