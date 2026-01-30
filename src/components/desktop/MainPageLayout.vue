@@ -44,7 +44,7 @@
                                     </v-btn>
                                 </router-link>
 
-                                <router-link to="/transaction/list?pageType=0&dateType=7"
+                                <router-link to="/transaction/list?pageType=0&dateType=0"
                                              :aria-current="isTopNavigationActive('/transaction/list') ? 'page' : undefined">
                                     <v-btn class="top-navigation-button ms-1" density="comfortable" variant="text"
                                            :aria-label="tt('Transaction Details')" :icon="true"
@@ -88,7 +88,7 @@
                                     </v-btn>
                                 </router-link>
 
-                                <router-link class="d-inline-flex align-center" to="/transaction/list?pageType=0&dateType=7"
+                                <router-link class="d-inline-flex align-center" to="/transaction/list?pageType=0&dateType=0"
                                              v-if="showAddTransactionButtonInDesktopNavbar">
                                     <v-btn class="add-transaction-button ms-2" color="primary" density="comfortable" variant="flat"
                                            :aria-label="tt('Add Transaction')" :icon="true"
