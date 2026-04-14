@@ -39,6 +39,7 @@ export enum TransactionExplorerConditionFieldType {
     DestinationAmount = 'destinationAmount',
     GeoLocation = 'geoLocation',
     TransactionTag = 'transactionTag',
+    TransactionTagGroup = 'transactionTagGroup',
     Pictures = 'pictures',
     Description = 'description',
     DescriptionCaseInsensitive = 'descriptionCaseInsensitive',
@@ -62,6 +63,7 @@ export class TransactionExplorerConditionField implements NameValue {
     public static readonly DestinationAmount = new TransactionExplorerConditionField('Transfer In Amount', TransactionExplorerConditionFieldType.DestinationAmount);
     public static readonly GeoLocation = new TransactionExplorerConditionField('Geographic Location', TransactionExplorerConditionFieldType.GeoLocation);
     public static readonly TransactionTag = new TransactionExplorerConditionField('Tags', TransactionExplorerConditionFieldType.TransactionTag);
+    public static readonly TransactionTagGroup = new TransactionExplorerConditionField('Tag Group', TransactionExplorerConditionFieldType.TransactionTagGroup);
     public static readonly Pictures = new TransactionExplorerConditionField('Pictures', TransactionExplorerConditionFieldType.Pictures);
     public static readonly Description = new TransactionExplorerConditionField('Description (Exact)', TransactionExplorerConditionFieldType.Description);
     public static readonly DescriptionCaseInsensitive = new TransactionExplorerConditionField('Description (Ignore Case)', TransactionExplorerConditionFieldType.DescriptionCaseInsensitive);
@@ -197,6 +199,8 @@ export enum TransactionExplorerDataDimensionType {
     SecondaryCategory = 'secondaryCategory',
     SourceAmount = 'sourceAmount',
     DestinationAmount = 'destinationAmount',
+    Tag = 'tag',
+    TagGroup = 'tagGroup',
     SourceAmountRangeEqualFrequency = 'sourceAmountRangeEqualFrequency',
     SourceAmountRangeEqualWidth = 'sourceAmountRangeEqualWidth',
     SourceAmountRangeLogScale = 'sourceAmountRangeLogScale',
@@ -238,6 +242,8 @@ export class TransactionExplorerDataDimension implements NameValue {
     public static readonly SecondaryCategory = new TransactionExplorerDataDimension('Secondary Category', TransactionExplorerDataDimensionType.SecondaryCategory, false, false);
     public static readonly SourceAmount = new TransactionExplorerDataDimension('Amount', TransactionExplorerDataDimensionType.SourceAmount, false, false);
     public static readonly DestinationAmount = new TransactionExplorerDataDimension('Transfer In Amount', TransactionExplorerDataDimensionType.DestinationAmount, false, false);
+    public static readonly Tag = new TransactionExplorerDataDimension('Tag', TransactionExplorerDataDimensionType.Tag, false, false);
+    public static readonly TagGroup = new TransactionExplorerDataDimension('Tag Group', TransactionExplorerDataDimensionType.TagGroup, false, false);
     public static readonly SourceAmountRangeEqualFrequency = new TransactionExplorerDataDimension('Amount Range (Equal Frequency)', TransactionExplorerDataDimensionType.SourceAmountRangeEqualFrequency, true, false);
     public static readonly SourceAmountRangeEqualWidth = new TransactionExplorerDataDimension('Amount Range (Equal Width)', TransactionExplorerDataDimensionType.SourceAmountRangeEqualWidth, true, false);
     public static readonly SourceAmountRangeLogScale = new TransactionExplorerDataDimension('Amount Range (Log Scale)', TransactionExplorerDataDimensionType.SourceAmountRangeLogScale, true, false);

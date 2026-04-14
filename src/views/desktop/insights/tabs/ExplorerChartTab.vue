@@ -32,6 +32,18 @@
                         class="flex-0-0"
                         min-width="150"
                         item-title="name"
+                        item-value="id"
+                        density="compact"
+                        :disabled="loading || disabled"
+                        :label="tt('Tag Group')"
+                        :items="tagGroupFilterOptions"
+                        v-model="currentExploration.tagGroupFilter"
+                        v-if="isTagDimension"
+                    />
+                    <v-select
+                        class="flex-0-0"
+                        min-width="150"
+                        item-title="name"
                         item-value="value"
                         density="compact"
                         :disabled="loading || disabled || !TransactionExplorerChartType.valueOf(currentExploration.chartType)?.seriesDimensionRequired"
@@ -279,11 +291,12 @@ import HeatMapChart from '@/components/desktop/HeatMapChart.vue';
 import CustomChart from '@/components/desktop/CustomChart.vue';
 import TransactionListDialog from '@/views/desktop/insights/dialogs/TransactionListDialog.vue';
 
-import { computed, useTemplateRef } from 'vue';
+import { computed, useTemplateRef, watch } from 'vue';
 
 import { useI18n } from '@/locales/helpers.ts';
 
 import { useUserStore } from '@/stores/user.ts';
+import { useTransactionTagsStore } from '@/stores/transactionTag.ts';
 import {
     type CategoriedInfo,
     type CategoriedTransactionExplorerData,
@@ -392,7 +405,9 @@ const {
 } = useI18n();
 
 const userStore = useUserStore();
+const transactionTagsStore = useTransactionTagsStore();
 const explorersStore = useExplorersStore();
+const currentExploration = computed<InsightsExplorer>(() => explorersStore.currentExploration);
 
 const axisChart = useTemplateRef<AxisChartType>('axisChart');
 const radarChart = useTemplateRef<RadarChartType>('radarChart');
@@ -400,6 +415,28 @@ const hierarchyChart = useTemplateRef<HierarchyChartType>('hierarchyChart');
 const heatmapChart = useTemplateRef<HeatMapChartType>('heatmapChart');
 const customChart = useTemplateRef<CustomChartType>('customChart');
 const transactionListDialog = useTemplateRef<TransactionListDialogType>('transactionListDialog');
+
+const isTagDimension = computed<boolean>(() =>
+    currentExploration.value.categoryDimension === TransactionExplorerDataDimensionType.Tag ||
+    currentExploration.value.seriesDimension === TransactionExplorerDataDimensionType.Tag
+);
+
+const tagGroupFilterOptions = computed(() => {
+    const options: { id: string; name: string }[] = [{ id: '', name: tt('All Groups') }];
+
+    for (const group of transactionTagsStore.allTransactionTagGroups) {
+        options.push({ id: group.id, name: group.name });
+    }
+
+    return options;
+});
+
+// Reset tag group filter when dimension changes away from Tag
+watch(() => currentExploration.value.categoryDimension, (newVal) => {
+    if (newVal !== TransactionExplorerDataDimensionType.Tag) {
+        currentExploration.value.tagGroupFilter = '';
+    }
+});
 
 const defaultCurrency = computed<string>(() => userStore.currentUserDefaultCurrency);
 
@@ -410,7 +447,6 @@ const allTransactionExplorerChartSortingTypes = computed<TypeAndDisplayName[]>((
 const allTransactionExplorerCustomChartDisplayLayouts = computed<TypeAndDisplayName[]>(() => getAllTransactionExplorerCustomChartDisplayLayouts());
 const currentTransactionExplorerCategoryDimensionName = computed<string>(() => findNameByValue(allTransactionExplorerDataDimensions.value, currentExploration.value.categoryDimension) ?? tt('Unknown'));
 
-const currentExploration = computed<InsightsExplorer>(() => explorersStore.currentExploration);
 const isUsingAmountRange = computed<boolean>(() => explorersStore.isUsingAmountRange);
 
 const allAmountRangeCounts = computed<NameNumeralValue[]>(() => {
@@ -423,6 +459,47 @@ const allAmountRangeCounts = computed<NameNumeralValue[]>(() => {
     return pageCounts;
 });
 
+// Filter explorer data by tag group when Tag dimension is active
+const filteredCategoriedTransactionExplorerData = computed<CategoriedTransactionExplorerData[]>(() => {
+    const data = explorersStore.categoriedTransactionExplorerData;
+
+    if (!data || !data.length) {
+        return [];
+    }
+
+    // No tag group filter active — show all data
+    if (!currentExploration.value.tagGroupFilter) {
+        return data;
+    }
+
+    const selectedGroupId = currentExploration.value.tagGroupFilter;
+
+    // When category dimension is Tag, filter categories (each category is a tag)
+    if (currentExploration.value.categoryDimension === TransactionExplorerDataDimensionType.Tag) {
+        return data.filter(item => {
+            if (item.categoryId === 'none') {
+                return false;
+            }
+
+            const tag = transactionTagsStore.allTransactionTagsMap[item.categoryId];
+            return tag && tag.groupId === selectedGroupId;
+        });
+    }
+
+    // When series dimension is Tag, filter series within each category
+    return data.map(item => ({
+        ...item,
+        data: item.data.filter(seriesItem => {
+            if (seriesItem.seriesId === 'none') {
+                return false;
+            }
+
+            const tag = transactionTagsStore.allTransactionTagsMap[seriesItem.seriesId];
+            return tag && tag.groupId === selectedGroupId;
+        })
+    })).filter(item => item.data.length > 0);
+});
+
 const categoryDimensionTransactionExplorerData = computed<CategoryDimensionData[]>(() => {
     if (currentExploration.value.chartType !== TransactionExplorerChartType.Pie.value
         && currentExploration.value.chartType !== TransactionExplorerChartType.Donut.value
@@ -431,13 +508,13 @@ const categoryDimensionTransactionExplorerData = computed<CategoryDimensionData[
         return [];
     }
 
-    if (!explorersStore.categoriedTransactionExplorerData || !explorersStore.categoriedTransactionExplorerData.length) {
+    if (!filteredCategoriedTransactionExplorerData.value || !filteredCategoriedTransactionExplorerData.value.length) {
         return [];
     }
 
     const result: CategoryDimensionData[] = [];
 
-    for (const categoriedData of explorersStore.categoriedTransactionExplorerData) {
+    for (const categoriedData of filteredCategoriedTransactionExplorerData.value) {
         const data = categoriedData.data[0];
 
         if (!isDefined(data)) {
@@ -461,14 +538,14 @@ const categoryDimensionTransactionExplorerData = computed<CategoryDimensionData[
 });
 
 const categoriedDataSortedByDisplayOrder = computed<SortableCategoriedTransactionExplorerDataItem[]>(() => {
-    if (!explorersStore.categoriedTransactionExplorerData || !explorersStore.categoriedTransactionExplorerData.length) {
+    if (!filteredCategoriedTransactionExplorerData.value || !filteredCategoriedTransactionExplorerData.value.length) {
         return [];
     }
 
     const result: SortableCategoriedTransactionExplorerDataItem[] = [];
     const customSorting = currentExploration.value.chartType === TransactionExplorerChartType.Radar.value && currentExploration.value.seriesDimension === TransactionExplorerDataDimension.None.value;
 
-    for (const categoriedData of explorersStore.categoriedTransactionExplorerData) {
+    for (const categoriedData of filteredCategoriedTransactionExplorerData.value) {
         result.push({
             name: getCategoriedDataDisplayName(categoriedData),
             displayOrders: categoriedData.categoryDisplayOrders,
@@ -501,14 +578,14 @@ const seriesDimensionTransactionExplorerData = computed<SeriesDimensionData[]>((
         return [];
     }
 
-    if (!explorersStore.categoriedTransactionExplorerData || !explorersStore.categoriedTransactionExplorerData.length) {
+    if (!filteredCategoriedTransactionExplorerData.value || !filteredCategoriedTransactionExplorerData.value.length) {
         return [];
     }
 
     const result: SeriesDimensionData[] = [];
     const seriesDimensionDataMap: Record<string, SeriesDimensionData> = {};
 
-    for (const categoriedData of explorersStore.categoriedTransactionExplorerData) {
+    for (const categoriedData of filteredCategoriedTransactionExplorerData.value) {
         for (const seriesData of categoriedData.data) {
             const displayName = getCategoriedDataDisplayName(seriesData);
             let seriesDimensionData: SeriesDimensionData | undefined = seriesDimensionDataMap[seriesData.seriesId];

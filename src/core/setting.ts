@@ -98,6 +98,7 @@ export interface ApplicationSettings extends BaseApplicationSetting {
         defaultAccountFilter: Record<string, boolean>;
         defaultTransactionCategoryFilter: Record<string, boolean>;
         defaultKeywordMatchMode: number;
+        defaultTagFilter: Record<string, boolean>;
         defaultSortingType: number;
         defaultCategoricalChartType: number;
         defaultCategoricalChartDataRangeType: number;
@@ -190,6 +191,7 @@ export const ALL_ALLOWED_CLOUD_SYNC_APP_SETTING_KEY_TYPES: Record<string, UserAp
     'statistics.defaultAccountFilter': UserApplicationCloudSettingType.StringBooleanMap,
     'statistics.defaultTransactionCategoryFilter': UserApplicationCloudSettingType.StringBooleanMap,
     'statistics.defaultKeywordMatchMode': UserApplicationCloudSettingType.Number,
+    'statistics.defaultTagFilter': UserApplicationCloudSettingType.StringBooleanMap,
     'statistics.defaultSortingType': UserApplicationCloudSettingType.Number,
     'statistics.defaultCategoricalChartType': UserApplicationCloudSettingType.Number,
     'statistics.defaultCategoricalChartDataRangeType': UserApplicationCloudSettingType.Number,
@@ -266,6 +268,7 @@ export const DEFAULT_APPLICATION_SETTINGS: ApplicationSettings = {
         defaultAccountFilter: {},
         defaultTransactionCategoryFilter: {},
         defaultKeywordMatchMode: KeywordMatchMode.Default.type,
+        defaultTagFilter: {},
         defaultSortingType: ChartSortingType.Default.type,
         defaultCategoricalChartType: CategoricalChartType.Default.type,
         defaultCategoricalChartDataRangeType: DEFAULT_CATEGORICAL_CHART_DATA_RANGE.type,

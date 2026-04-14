@@ -123,10 +123,12 @@ export class ChartDataType implements TypeAndName {
     public static readonly IncomeByAccount = new ChartDataType(3, 'Income By Account', false, false, StatisticsAnalysisType.CategoricalAnalysis, StatisticsAnalysisType.TrendAnalysis);
     public static readonly IncomeByPrimaryCategory = new ChartDataType(4, 'Income By Primary Category', false, false, StatisticsAnalysisType.CategoricalAnalysis, StatisticsAnalysisType.TrendAnalysis);
     public static readonly IncomeBySecondaryCategory = new ChartDataType(5, 'Income By Secondary Category', false, false, StatisticsAnalysisType.CategoricalAnalysis, StatisticsAnalysisType.TrendAnalysis);
+    public static readonly ExpenseByTagGroup = new ChartDataType(18, 'Expense By Tag Group', false, false, StatisticsAnalysisType.CategoricalAnalysis, StatisticsAnalysisType.TrendAnalysis);
+    public static readonly IncomeByTagGroup = new ChartDataType(19, 'Income By Tag Group', false, false, StatisticsAnalysisType.CategoricalAnalysis, StatisticsAnalysisType.TrendAnalysis);
     public static readonly AccountTotalAssets = new ChartDataType(6, 'Account Total Assets', false, false, StatisticsAnalysisType.CategoricalAnalysis, StatisticsAnalysisType.AssetTrends);
     public static readonly AccountTotalLiabilities = new ChartDataType(7, 'Account Total Liabilities', false, false, StatisticsAnalysisType.CategoricalAnalysis, StatisticsAnalysisType.AssetTrends);
-    public static readonly TotalAssetsByCurrency = new ChartDataType(18, 'Total Assets By Currency', false, false, StatisticsAnalysisType.CategoricalAnalysis);
-    public static readonly TotalLiabilitiesByCurrency = new ChartDataType(19, 'Total Liabilities By Currency', false, false, StatisticsAnalysisType.CategoricalAnalysis);
+    public static readonly TotalAssetsByCurrency = new ChartDataType(22, 'Total Assets By Currency', false, false, StatisticsAnalysisType.CategoricalAnalysis);
+    public static readonly TotalLiabilitiesByCurrency = new ChartDataType(23, 'Total Liabilities By Currency', false, false, StatisticsAnalysisType.CategoricalAnalysis);
     public static readonly TotalOutflows = new ChartDataType(13, 'Total Outflows', false, false, StatisticsAnalysisType.TrendAnalysis);
     public static readonly TotalExpense = new ChartDataType(8, 'Total Expense', false, false, StatisticsAnalysisType.TrendAnalysis);
     public static readonly TotalInflows = new ChartDataType(14, 'Total Inflows', false, false, StatisticsAnalysisType.TrendAnalysis);

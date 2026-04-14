@@ -456,6 +456,12 @@ export const useSettingsStore = defineStore('settings', () => {
         updateUserApplicationCloudSettingValue('statistics.defaultKeywordMatchMode', value);
     }
 
+    function setStatisticsDefaultTagFilter(value: Record<string, boolean>): void {
+        updateApplicationSettingsSubValue('statistics', 'defaultTagFilter', value);
+        appSettings.value.statistics.defaultTagFilter = value;
+        updateUserApplicationCloudSettingValue('statistics.defaultTagFilter', value);
+    }
+
     function setStatisticsSortingType(value: number): void {
         updateApplicationSettingsSubValue('statistics', 'defaultSortingType', value);
         appSettings.value.statistics.defaultSortingType = value;
@@ -678,6 +684,7 @@ export const useSettingsStore = defineStore('settings', () => {
         setStatisticsDefaultAccountFilter,
         setStatisticsDefaultTransactionCategoryFilter,
         setStatisticsDefaultKeywordMatchMode,
+        setStatisticsDefaultTagFilter,
         setStatisticsSortingType,
         setStatisticsDefaultCategoricalChartType,
         setStatisticsDefaultCategoricalChartDateRange,

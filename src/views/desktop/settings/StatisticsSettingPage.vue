@@ -217,6 +217,9 @@
                 </v-form>
             </v-card>
         </v-col>
+        <v-col cols="12">
+            <transaction-tag-filter-settings-card type="statisticsDefault" :auto-save="true" />
+        </v-col>
     </v-row>
 
     <account-filter-settings-dialog type="statisticsDefault"
@@ -235,6 +238,7 @@
 import SnackBar from '@/components/desktop/SnackBar.vue';
 import AccountFilterSettingsDialog from '@/views/desktop/common/dialogs/AccountFilterSettingsDialog.vue';
 import CategoryFilterSettingsDialog from '@/views/desktop/common/dialogs/CategoryFilterSettingsDialog.vue';
+import TransactionTagFilterSettingsCard from '@/views/desktop/common/cards/TransactionTagFilterSettingsCard.vue';
 
 import { ref, computed, useTemplateRef } from 'vue';
 
@@ -317,4 +321,3 @@ function init(): void {
 
 init();
 </script>
-
