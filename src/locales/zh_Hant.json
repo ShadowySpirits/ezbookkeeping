@@ -2990,5 +2990,15 @@
     "Parameter Invalid": "參數無效",
     "Numeric Overflow": "數值溢位",
     "Invalid date range": "無效的日期範圍",
-    "Click to close": "點選關閉"
+    "Click to close": "點選關閉",
+    "All Groups": "全部群組",
+    "Default Transaction Tag Filter": "預設標籤篩選",
+    "Expense By Tag": "支出（按標籤）",
+    "Expense By Tag Group": "支出（按標籤群組）",
+    "Income By Tag": "收入（按標籤）",
+    "Income By Tag Group": "收入（按標籤群組）",
+    "No Tag": "無標籤",
+    "No Tag Group": "無標籤群組",
+    "Tag": "標籤",
+    "Tag Group": "標籤群組"
 }

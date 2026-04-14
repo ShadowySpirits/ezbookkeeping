@@ -2990,5 +2990,13 @@
     "Parameter Invalid": "Parâmetro inválido",
     "Numeric Overflow": "Estouro numérico",
     "Invalid date range": "Invalid date range",
-    "Click to close": "Clique para fechar"
+    "Click to close": "Clique para fechar",
+    "All Groups": "All Groups",
+    "Default Transaction Tag Filter": "Default Transaction Tag Filter",
+    "Expense By Tag Group": "Expense By Tag Group",
+    "Income By Tag Group": "Income By Tag Group",
+    "No Tag": "No Tag",
+    "No Tag Group": "No Tag Group",
+    "Tag": "Tag",
+    "Tag Group": "Tag Group"
 }

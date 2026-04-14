@@ -2990,5 +2990,13 @@
     "Parameter Invalid": "Неверный параметр",
     "Numeric Overflow": "Числовое переполнение",
     "Invalid date range": "Invalid date range",
-    "Click to close": "Нажмите, чтобы закрыть"
+    "Click to close": "Нажмите, чтобы закрыть",
+    "All Groups": "All Groups",
+    "Default Transaction Tag Filter": "Default Transaction Tag Filter",
+    "Expense By Tag Group": "Expense By Tag Group",
+    "Income By Tag Group": "Income By Tag Group",
+    "No Tag": "No Tag",
+    "No Tag Group": "No Tag Group",
+    "Tag": "Tag",
+    "Tag Group": "Tag Group"
 }

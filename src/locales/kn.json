@@ -2990,5 +2990,13 @@
     "Parameter Invalid": "ಅಮಾನ್ಯವಾದ ಪ್ಯಾರಾಮೀಟರ್",
     "Numeric Overflow": "ಸಂಖ್ಯಾ ಓವರ್‌ಫ್ಲೋ",
     "Invalid date range": "Invalid date range",
-    "Click to close": "ಮುಚ್ಚಲು ಕ್ಲಿಕ್ ಮಾಡಿ"
+    "Click to close": "ಮುಚ್ಚಲು ಕ್ಲಿಕ್ ಮಾಡಿ",
+    "All Groups": "All Groups",
+    "Default Transaction Tag Filter": "Default Transaction Tag Filter",
+    "Expense By Tag Group": "Expense By Tag Group",
+    "Income By Tag Group": "Income By Tag Group",
+    "No Tag": "No Tag",
+    "No Tag Group": "No Tag Group",
+    "Tag": "Tag",
+    "Tag Group": "Tag Group"
 }

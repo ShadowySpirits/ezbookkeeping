@@ -2990,5 +2990,15 @@
     "Parameter Invalid": "参数错误",
     "Numeric Overflow": "数值溢出",
     "Invalid date range": "无效的日期范围",
-    "Click to close": "点击关闭"
+    "Click to close": "点击关闭",
+    "All Groups": "全部分组",
+    "Default Transaction Tag Filter": "默认标签筛选",
+    "Expense By Tag": "支出（按标签）",
+    "Expense By Tag Group": "支出（按标签组）",
+    "Income By Tag": "收入（按标签）",
+    "Income By Tag Group": "收入（按标签组）",
+    "No Tag": "无标签",
+    "No Tag Group": "无标签组",
+    "Tag": "标签",
+    "Tag Group": "标签组"
 }

@@ -2990,5 +2990,15 @@
     "Parameter Invalid": "Parametru nevalid",
     "Numeric Overflow": "Depășire numerică (Overflow)",
     "Invalid date range": "Invalid date range",
-    "Click to close": "Fă clic pentru a închide"
+    "Click to close": "Fă clic pentru a închide",
+    "All Groups": "All Groups",
+    "Default Transaction Tag Filter": "Default Transaction Tag Filter",
+    "Expense By Tag": "Expense By Tag",
+    "Expense By Tag Group": "Expense By Tag Group",
+    "Income By Tag": "Income By Tag",
+    "Income By Tag Group": "Income By Tag Group",
+    "No Tag": "No Tag",
+    "No Tag Group": "No Tag Group",
+    "Tag": "Tag",
+    "Tag Group": "Tag Group"
 }
