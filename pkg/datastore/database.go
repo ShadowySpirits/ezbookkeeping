@@ -1,6 +1,8 @@
 package datastore
 
 import (
+	"sync/atomic"
+
 	"xorm.io/xorm"
 
 	"github.com/mayswind/ezbookkeeping/pkg/core"
@@ -9,8 +11,9 @@ import (
 
 // Database represents a database instance
 type Database struct {
-	databaseType string
-	engineGroup  *xorm.EngineGroup
+	databaseType                            string
+	engineGroup                             *xorm.EngineGroup
+	transactionCommentFullTextSearchEnabled atomic.Bool
 }
 
 // NewSession starts a new session with the specified context
@@ -67,6 +70,16 @@ func (db *Database) RollbackToSavePoint(sess *xorm.Session, savePointName string
 // DatabaseType returns the database type (mysql, postgres, sqlite3)
 func (db *Database) DatabaseType() string {
 	return db.databaseType
+}
+
+// SetTransactionCommentFullTextSearchEnabled sets whether the transaction comment full-text search is available
+func (db *Database) SetTransactionCommentFullTextSearchEnabled(enabled bool) {
+	db.transactionCommentFullTextSearchEnabled.Store(enabled)
+}
+
+// IsTransactionCommentFullTextSearchEnabled returns whether the transaction comment full-text search is available
+func (db *Database) IsTransactionCommentFullTextSearchEnabled() bool {
+	return db.transactionCommentFullTextSearchEnabled.Load()
 }
 
 // Exec executes raw SQL statement

@@ -15,7 +15,6 @@ import (
 	"github.com/mayswind/ezbookkeeping/pkg/errs"
 	"github.com/mayswind/ezbookkeeping/pkg/log"
 	"github.com/mayswind/ezbookkeeping/pkg/models"
-	"github.com/mayswind/ezbookkeeping/pkg/settings"
 	"github.com/mayswind/ezbookkeeping/pkg/utils"
 	"github.com/mayswind/ezbookkeeping/pkg/uuid"
 )
@@ -28,15 +27,16 @@ type TransactionService struct {
 	ServiceUsingUuid
 }
 
-// buildKeywordCondition builds the SQL condition for keyword search
-// For PostgreSQL, uses full-text search with zhparser
-// For other databases, uses LIKE query
-func (s *TransactionService) buildKeywordCondition(keyword string) (string, any) {
-	if s.UserDataDBType() == settings.PostgresDbType {
-		// PostgreSQL: use full-text search with zhparser
+// buildTransactionKeywordCondition builds the SQL condition for keyword search
+func buildTransactionKeywordCondition(keyword string, matchMode core.MatchMode, fullTextSearchEnabled bool) (string, any) {
+	if fullTextSearchEnabled {
 		return " AND to_tsvector('zhcfg', comment) @@ plainto_tsquery('zhcfg', ?)", keyword
 	}
-	// SQLite3/MySQL: use LIKE query
+
+	if matchMode == core.MATCH_MODE_IGNORE_CASE {
+		return " AND LOWER(comment) LIKE LOWER(?)", "%%" + keyword + "%%"
+	}
+
 	return " AND comment LIKE ?", "%%" + keyword + "%%"
 }
 
@@ -2364,7 +2364,7 @@ func (s *TransactionService) GetAccountsAndCategoriesTotalInflowAndOutflow(c cor
 		}
 
 		if keyword != "" {
-			kwCondition, kwParam := s.buildKeywordCondition(keyword)
+			kwCondition, kwParam := buildTransactionKeywordCondition(keyword, matchMode, s.UserDataDB(uid).IsTransactionCommentFullTextSearchEnabled())
 			finalCondition = finalCondition + kwCondition
 			finalConditionParams = append(finalConditionParams, kwParam)
 		}
@@ -2518,7 +2518,7 @@ func (s *TransactionService) GetAccountsAndCategoriesMonthlyInflowAndOutflow(c c
 		}
 
 		if keyword != "" {
-			kwCondition, kwParam := s.buildKeywordCondition(keyword)
+			kwCondition, kwParam := buildTransactionKeywordCondition(keyword, matchMode, s.UserDataDB(uid).IsTransactionCommentFullTextSearchEnabled())
 			finalCondition = finalCondition + kwCondition
 			finalConditionParams = append(finalConditionParams, kwParam)
 		}
@@ -3140,7 +3140,7 @@ func (s *TransactionService) buildTransactionQueryCondition(uid int64, maxTransa
 	}
 
 	if keyword != "" {
-		kwCondition, kwParam := s.buildKeywordCondition(keyword)
+		kwCondition, kwParam := buildTransactionKeywordCondition(keyword, matchMode, s.UserDataDB(uid).IsTransactionCommentFullTextSearchEnabled())
 		condition = condition + kwCondition
 		conditionParams = append(conditionParams, kwParam)
 	}

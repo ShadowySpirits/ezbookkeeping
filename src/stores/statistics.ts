@@ -2181,16 +2181,16 @@ export const useStatisticsStore = defineStore('statistics', () => {
     ): WritableTransactionCategoricalAnalysisData | null {
         if (!items || items.length === 0) {
             return {
-                totalAmount: 0,
-                totalNonNegativeAmount: 0,
+                value: BIG_DECIMAL_ZERO,
+                totalNonNegativeAmount: BIG_DECIMAL_ZERO,
                 items: {}
             };
         }
 
         const excludedGroupIds = getExcludedTagGroupIds();
         const allDataItems: Record<string, WritableTransactionCategoricalAnalysisDataItem> = {};
-        let totalAmount = 0;
-        let totalNonNegativeAmount = 0;
+        let totalAmount: BigDecimal = BIG_DECIMAL_ZERO;
+        let totalNonNegativeAmount: BigDecimal = BIG_DECIMAL_ZERO;
 
         for (const item of items) {
             // Filter by expense/income
@@ -2219,17 +2219,15 @@ export const useStatisticsStore = defineStore('statistics', () => {
                 continue;
             }
 
-            // Get amount in default currency
             const account = accountsStore.allAccountsMap[item.sourceAccountId];
             const amountInDefaultCurrency = convertToDefaultCurrency(item.sourceAmount, account?.currency);
 
-            if (!isNumber(amountInDefaultCurrency)) {
+            if (!isBigDecimal(amountInDefaultCurrency)) {
                 continue;
             }
 
-            // Full Attribution: each tag gets full transaction amount
+            // Full attribution: each tag group receives the full transaction amount.
             if (!item.tagIds || item.tagIds.length === 0) {
-                // Untagged transactions belong to "Default Group"
                 if (!excludedGroupIds.has('0')) {
                     const group = transactionTagsStore.allTransactionTagGroupsMap['0'];
 
@@ -2238,17 +2236,15 @@ export const useStatisticsStore = defineStore('statistics', () => {
                         '0',
                         group?.name || 'Default Group',
                         amountInDefaultCurrency,
-                        totalAmount,
-                        totalNonNegativeAmount,
                         group
                     );
-                    totalAmount += amountInDefaultCurrency;
-                    if (amountInDefaultCurrency > 0) {
-                        totalNonNegativeAmount += amountInDefaultCurrency;
+                    totalAmount = totalAmount.add(amountInDefaultCurrency);
+
+                    if (amountInDefaultCurrency.isPositive()) {
+                        totalNonNegativeAmount = totalNonNegativeAmount.add(amountInDefaultCurrency);
                     }
                 }
             } else {
-                // For each tag on transaction, add full amount to that tag's group
                 const processedGroups = new Set<string>();
 
                 for (const tagId of item.tagIds) {
@@ -2263,14 +2259,12 @@ export const useStatisticsStore = defineStore('statistics', () => {
                             groupId,
                             group?.name || 'Default Group',
                             amountInDefaultCurrency,
-                            totalAmount,
-                            totalNonNegativeAmount,
                             group
                         );
+                        totalAmount = totalAmount.add(amountInDefaultCurrency);
 
-                        totalAmount += amountInDefaultCurrency;
-                        if (amountInDefaultCurrency > 0) {
-                            totalNonNegativeAmount += amountInDefaultCurrency;
+                        if (amountInDefaultCurrency.isPositive()) {
+                            totalNonNegativeAmount = totalNonNegativeAmount.add(amountInDefaultCurrency);
                         }
 
                         processedGroups.add(groupId);
@@ -2280,7 +2274,7 @@ export const useStatisticsStore = defineStore('statistics', () => {
         }
 
         return {
-            totalAmount,
+            value: totalAmount,
             totalNonNegativeAmount,
             items: allDataItems
         };
@@ -2322,16 +2316,16 @@ export const useStatisticsStore = defineStore('statistics', () => {
     ): WritableTransactionCategoricalAnalysisData | null {
         if (!items || items.length === 0) {
             return {
-                totalAmount: 0,
-                totalNonNegativeAmount: 0,
+                value: BIG_DECIMAL_ZERO,
+                totalNonNegativeAmount: BIG_DECIMAL_ZERO,
                 items: {}
             };
         }
 
         const excludedGroupIds = getExcludedTagGroupIds();
         const allDataItems: Record<string, WritableTransactionCategoricalAnalysisDataItem> = {};
-        let totalAmount = 0;
-        let totalNonNegativeAmount = 0;
+        let totalAmount: BigDecimal = BIG_DECIMAL_ZERO;
+        let totalNonNegativeAmount: BigDecimal = BIG_DECIMAL_ZERO;
 
         for (const item of items) {
             const category = transactionCategoriesStore.allTransactionCategoriesMap[item.categoryId];
@@ -2360,33 +2354,33 @@ export const useStatisticsStore = defineStore('statistics', () => {
             const account = accountsStore.allAccountsMap[item.sourceAccountId];
             const amountInDefaultCurrency = convertToDefaultCurrency(item.sourceAmount, account?.currency);
 
-            if (!isNumber(amountInDefaultCurrency)) {
+            if (!isBigDecimal(amountInDefaultCurrency)) {
                 continue;
             }
 
             if (!item.tagIds || item.tagIds.length === 0) {
-                // Handle "No Tag" case
                 let data = allDataItems['none'];
 
                 if (data) {
-                    data.totalAmount += amountInDefaultCurrency;
+                    data.value = data.value.add(amountInDefaultCurrency);
                 } else {
                     data = {
                         name: 'No Tag',
                         type: 'category',
                         id: 'none',
                         icon: '',
+                        iconType: IconType.System,
                         color: '',
                         hidden: false,
                         displayOrders: [Number.MAX_SAFE_INTEGER],
-                        totalAmount: amountInDefaultCurrency
+                        value: amountInDefaultCurrency
                     };
                 }
 
-                totalAmount += amountInDefaultCurrency;
+                totalAmount = totalAmount.add(amountInDefaultCurrency);
 
-                if (amountInDefaultCurrency > 0) {
-                    totalNonNegativeAmount += amountInDefaultCurrency;
+                if (amountInDefaultCurrency.isPositive()) {
+                    totalNonNegativeAmount = totalNonNegativeAmount.add(amountInDefaultCurrency);
                 }
 
                 allDataItems['none'] = data;
@@ -2400,8 +2394,8 @@ export const useStatisticsStore = defineStore('statistics', () => {
                     continue;
                 }
 
-                // Skip tags in excluded groups
                 const groupId = tag.groupId || '0';
+
                 if (excludedGroupIds.has(groupId)) {
                     continue;
                 }
@@ -2409,24 +2403,25 @@ export const useStatisticsStore = defineStore('statistics', () => {
                 let data = allDataItems[tagId];
 
                 if (data) {
-                    data.totalAmount += amountInDefaultCurrency;
+                    data.value = data.value.add(amountInDefaultCurrency);
                 } else {
                     data = {
                         name: tag.name,
                         type: 'category',
                         id: tagId,
                         icon: '',
+                        iconType: IconType.System,
                         color: '',
                         hidden: tag.hidden,
                         displayOrders: [tag.displayOrder],
-                        totalAmount: amountInDefaultCurrency
+                        value: amountInDefaultCurrency
                     };
                 }
 
-                totalAmount += amountInDefaultCurrency;
+                totalAmount = totalAmount.add(amountInDefaultCurrency);
 
-                if (amountInDefaultCurrency > 0) {
-                    totalNonNegativeAmount += amountInDefaultCurrency;
+                if (amountInDefaultCurrency.isPositive()) {
+                    totalNonNegativeAmount = totalNonNegativeAmount.add(amountInDefaultCurrency);
                 }
 
                 allDataItems[tagId] = data;
@@ -2434,7 +2429,7 @@ export const useStatisticsStore = defineStore('statistics', () => {
         }
 
         return {
-            totalAmount,
+            value: totalAmount,
             totalNonNegativeAmount,
             items: allDataItems
         };
@@ -2444,25 +2439,24 @@ export const useStatisticsStore = defineStore('statistics', () => {
         allDataItems: Record<string, WritableTransactionCategoricalAnalysisDataItem>,
         groupId: string,
         groupName: string,
-        amountInDefaultCurrency: number,
-        totalAmount: number,
-        totalNonNegativeAmount: number,
+        amount: BigDecimal,
         group?: { displayOrder?: number }
     ): void {
         let data = allDataItems[groupId];
 
         if (data) {
-            data.totalAmount += amountInDefaultCurrency;
+            data.value = data.value.add(amount);
         } else {
             data = {
                 name: groupName,
                 type: 'category',
                 id: groupId,
                 icon: '',
+                iconType: IconType.System,
                 color: '',
                 hidden: false,
                 displayOrders: [group?.displayOrder ?? Number.MAX_SAFE_INTEGER],
-                totalAmount: amountInDefaultCurrency
+                value: amount
             };
         }
 
@@ -2523,20 +2517,21 @@ export const useStatisticsStore = defineStore('statistics', () => {
         return true;
     }
 
-    function convertToDefaultCurrency(amount: number, fromCurrency?: string): number | null {
+    function convertToDefaultCurrency(amount: number, fromCurrency?: string): BigDecimal | null {
         const defaultCurrency = userStore.currentUserDefaultCurrency;
+        const amountAsBigDecimal = parseBigDecimal(amount);
 
         if (!fromCurrency || fromCurrency === defaultCurrency) {
-            return amount;
+            return amountAsBigDecimal;
         }
 
-        const finalAmount = exchangeRatesStore.getExchangedAmount(amount, fromCurrency, defaultCurrency);
+        const finalAmount = exchangeRatesStore.getExchangedAmount(amountAsBigDecimal, fromCurrency, defaultCurrency);
 
-        if (!isNumber(finalAmount)) {
+        if (!finalAmount) {
             return null;
         }
 
-        return Math.trunc(finalAmount);
+        return finalAmount.truncate();
     }
 
 

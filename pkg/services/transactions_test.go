@@ -1567,3 +1567,24 @@ func TestCreateTransactionByScheduledTransactionTemplate_SkippedDate(t *testing.
 	assert.Equal(t, expectedValue, actualValue)
 	assert.Equal(t, []int64{}, actualTagIds)
 }
+
+func TestBuildTransactionKeywordCondition_FallsBackWhenFullTextSearchIsUnavailable(t *testing.T) {
+	condition, parameter := buildTransactionKeywordCondition("111", core.MATCH_MODE_DEFAULT, false)
+
+	assert.Equal(t, " AND comment LIKE ?", condition)
+	assert.Equal(t, "%%111%%", parameter)
+}
+
+func TestBuildTransactionKeywordCondition_UsesCaseInsensitiveFallbackWhenRequested(t *testing.T) {
+	condition, parameter := buildTransactionKeywordCondition("AbC", core.MATCH_MODE_IGNORE_CASE, false)
+
+	assert.Equal(t, " AND LOWER(comment) LIKE LOWER(?)", condition)
+	assert.Equal(t, "%%AbC%%", parameter)
+}
+
+func TestBuildTransactionKeywordCondition_UsesFullTextSearchWhenAvailable(t *testing.T) {
+	condition, parameter := buildTransactionKeywordCondition("测试", core.MATCH_MODE_DEFAULT, true)
+
+	assert.Equal(t, " AND to_tsvector('zhcfg', comment) @@ plainto_tsquery('zhcfg', ?)", condition)
+	assert.Equal(t, "测试", parameter)
+}

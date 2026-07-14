@@ -195,6 +195,7 @@ func updateAllDatabaseTablesStructure(c *core.CliContext) error {
 
 func createTransactionCommentFullTextIndex(c *core.CliContext) error {
 	db := datastore.Container.UserDataStore.Get(0)
+	db.SetTransactionCommentFullTextSearchEnabled(false)
 
 	if db.DatabaseType() != settings.PostgresDbType {
 		return nil // Only for PostgreSQL
@@ -212,7 +213,7 @@ func createTransactionCommentFullTextIndex(c *core.CliContext) error {
 	// Create text search configuration using zhparser
 	// Ignore error if already exists
 	_ = db.Exec(c, `
-		DO $$ 
+		DO $$
 		BEGIN
 			CREATE TEXT SEARCH CONFIGURATION zhcfg (PARSER = zhparser);
 			ALTER TEXT SEARCH CONFIGURATION zhcfg ADD MAPPING FOR n,v,a,i,e,l WITH simple;
@@ -225,14 +226,14 @@ func createTransactionCommentFullTextIndex(c *core.CliContext) error {
 
 	// Create GIN index on comment column using zhparser
 	err = db.Exec(c, `
-		CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_transaction_comment_fts 
+		CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_transaction_comment_fts
 		ON transaction USING gin (to_tsvector('zhcfg', comment))
 	`)
 
 	if err != nil {
 		// Try without CONCURRENTLY (may fail in transaction)
 		err = db.Exec(c, `
-			CREATE INDEX IF NOT EXISTS idx_transaction_comment_fts 
+			CREATE INDEX IF NOT EXISTS idx_transaction_comment_fts
 			ON transaction USING gin (to_tsvector('zhcfg', comment))
 		`)
 	}
@@ -242,6 +243,7 @@ func createTransactionCommentFullTextIndex(c *core.CliContext) error {
 	}
 
 	log.BootInfof(c, "[database.createTransactionCommentFullTextIndex] transaction comment full-text index created or already exists")
+	db.SetTransactionCommentFullTextSearchEnabled(true)
 
 	return nil
 }
