@@ -648,6 +648,15 @@ export interface TransactionListInMonthByPageRequest {
 export interface TransactionAllListRequest {
     readonly startTime: number;
     readonly endTime: number;
+    readonly type?: number;
+    readonly categoryIds?: string;
+    readonly accountIds?: string;
+    readonly tagFilter?: string;
+    readonly amountFilter?: string;
+    readonly keyword?: string;
+    readonly matchMode?: number;
+    readonly mustHavePictures?: boolean;
+    readonly useTransactionTimezone?: boolean;
     readonly withPictures?: boolean;
 }
 

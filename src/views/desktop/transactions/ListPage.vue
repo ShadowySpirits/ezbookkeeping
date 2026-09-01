@@ -1286,7 +1286,6 @@ function reload(force: boolean, init: boolean): void {
             snackbar.value?.showMessage('Data has been updated');
         }
 
-        console.log(props)
         if (init && props.initTransactionId) {
             const transaction = data?.items?.find(item => item.id === props.initTransactionId);
 

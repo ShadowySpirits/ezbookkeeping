@@ -59,6 +59,12 @@ func startWebServer(c *core.CliContext) error {
 		}
 	}
 
+	err = detectTransactionCommentFullTextSearchAvailability(c)
+
+	if err != nil {
+		log.BootWarnf(c, "[webserver.startWebServer] detects transaction comment full-text search availability failed, because %s", err.Error())
+	}
+
 	err = requestid.InitializeRequestIdGenerator(c, config)
 
 	if err != nil {

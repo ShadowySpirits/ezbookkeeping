@@ -547,7 +547,44 @@ export default {
         return axios.get<ApiResponse<TransactionInfoPageWrapperResponse2>>(`v1/transactions/list/by_month.json?year=${req.year}&month=${req.month}&type=${req.type}&category_ids=${req.categoryIds}&account_ids=${req.accountIds}&tag_filter=${tagFilter}&amount_filter=${amountFilter}&keyword=${keyword}&match_mode=${req.matchMode}&must_have_pictures=${!!req.mustHavePictures}&with_pictures=${!!req.withPictures}&trim_account=true&trim_category=true&trim_tag=true`);
     },
     getAllTransactions: (req: TransactionAllListRequest): ApiResponsePromise<TransactionInfoResponse[]> => {
-        return axios.get<ApiResponse<TransactionInfoResponse[]>>(`v1/transactions/list/all.json?trim_account=true&with_pictures=${!!req.withPictures}&trim_category=true&trim_tag=true&start_time=${req.startTime}&end_time=${req.endTime}`);
+        const queryParams: string[] = [
+            'trim_account=true',
+            `with_pictures=${!!req.withPictures}`,
+            'trim_category=true',
+            'trim_tag=true',
+            `start_time=${req.startTime}`,
+            `end_time=${req.endTime}`
+        ];
+
+        if (req.type !== undefined) {
+            queryParams.push(`type=${req.type}`);
+        }
+        if (req.categoryIds) {
+            queryParams.push(`category_ids=${req.categoryIds}`);
+        }
+        if (req.accountIds) {
+            queryParams.push(`account_ids=${req.accountIds}`);
+        }
+        if (req.tagFilter) {
+            queryParams.push(`tag_filter=${encodeURIComponent(req.tagFilter)}`);
+        }
+        if (req.amountFilter) {
+            queryParams.push(`amount_filter=${encodeURIComponent(req.amountFilter)}`);
+        }
+        if (req.keyword) {
+            queryParams.push(`keyword=${encodeURIComponent(req.keyword)}`);
+        }
+        if (req.matchMode !== undefined) {
+            queryParams.push(`match_mode=${req.matchMode}`);
+        }
+        if (req.mustHavePictures) {
+            queryParams.push('must_have_pictures=true');
+        }
+        if (req.useTransactionTimezone) {
+            queryParams.push('use_transaction_timezone=true');
+        }
+
+        return axios.get<ApiResponse<TransactionInfoResponse[]>>(`v1/transactions/list/all.json?${queryParams.join('&')}`);
     },
     getReconciliationStatements: (req: TransactionReconciliationStatementRequest): ApiResponsePromise<TransactionReconciliationStatementResponse> => {
         return axios.get<ApiResponse<TransactionReconciliationStatementResponse>>(`v1/transactions/reconciliation_statements.json?account_id=${req.accountId}&start_time=${req.startTime}&end_time=${req.endTime}`);

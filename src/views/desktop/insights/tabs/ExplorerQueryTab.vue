@@ -445,7 +445,7 @@
                                                         density="compact"
                                                         :disabled="loading || disabled || !!editingQuery"
                                                         :placeholder="tt('None')"
-                                                        :items="transactionTagsStore.allTransactionTagGroups"
+                                                        :items="allTransactionTagGroupsWithDefault"
                                                         v-model="conditionWithRelation.condition.value"
                                                         v-else-if="conditionWithRelation.condition.operator !== TransactionExplorerConditionOperator.IsEmpty.value && conditionWithRelation.condition.operator !== TransactionExplorerConditionOperator.IsNotEmpty.value"
                                                     />
@@ -564,6 +564,9 @@ import {
     TransactionExplorerQuery,
     TransactionExplorerGeoLocationCondition
 } from '@/models/explorer.ts';
+import { TransactionTagGroup } from '@/models/transaction_tag_group.ts';
+
+import { DEFAULT_TAG_GROUP_ID } from '@/consts/tag.ts';
 
 import {
     isArray,
@@ -638,6 +641,20 @@ const allAvailableDayOfWeekOptions = computed<TypeAndDisplayName[]>(() => getAll
 const allAvailableDayOfMonthOptions = computed<TypeAndDisplayName[]>(() => getAvailableMonthDays(31, 3));
 const allAvailableMonthOfYearOptions = computed<TypeAndDisplayName[]>(() => getAllMonths());
 const allAvailableHourOfDayOptions = computed<TypeAndDisplayName[]>(() => getAllHours());
+const allTransactionTagGroupsWithDefault = computed<TransactionTagGroup[]>(() => {
+    const defaultGroup = TransactionTagGroup.createNewTagGroup(tt('Default Group'));
+    defaultGroup.id = DEFAULT_TAG_GROUP_ID;
+    return [defaultGroup, ...transactionTagsStore.allTransactionTagGroups];
+});
+const allTransactionTagGroupsWithDefaultMap = computed<Record<string, TransactionTagGroup>>(() => {
+    const groups: Record<string, TransactionTagGroup> = {};
+
+    for (const group of allTransactionTagGroupsWithDefault.value) {
+        groups[group.id] = group;
+    }
+
+    return groups;
+});
 
 function getFilteredAccountsDisplayContent(filterAccountIds?: Record<string, boolean>): string {
     if ((props.loading && !hasAnyAccount.value) || !accountsStore.allVisiblePlainAccounts || !accountsStore.allVisiblePlainAccounts.length) {
@@ -905,7 +922,7 @@ function getExpression(query: TransactionExplorerQuery, queryIndex: number): str
     }
 
     try {
-        return query.toExpression(transactionCategoriesStore.allTransactionCategoriesMap, accountsStore.allAccountsMap, transactionTagsStore.allTransactionTagsMap, transactionTagsStore.allTransactionTagGroupsMap);
+        return query.toExpression(transactionCategoriesStore.allTransactionCategoriesMap, accountsStore.allAccountsMap, transactionTagsStore.allTransactionTagsMap, allTransactionTagGroupsWithDefaultMap.value);
     } catch (ex) {
         logger.error('failed to generate expression for exploration query#' + queryIndex, ex);
         snackbar.value?.showError(tt('Failed to generate expression'));

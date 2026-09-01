@@ -75,37 +75,51 @@
                                       popover-open=".tag-filter-include-type-popover-menu"
                                       :title="tt(TransactionTagFilterType.parse(groupTagFilterTypesMap[tagGroup.id]?.includeType as number)?.name as string)"
                                       @click="currentTransactionTagGroupId = tagGroup.id"
-                                      v-if="groupTagFilterTypesMap[tagGroup.id] && groupTagFilterStateCountMap[tagGroup.id] && groupTagFilterStateCountMap[tagGroup.id]![TransactionTagFilterState.Include] && groupTagFilterStateCountMap[tagGroup.id]![TransactionTagFilterState.Include] > 1 && TransactionTagFilterType.parse(groupTagFilterTypesMap[tagGroup.id]?.includeType as number)">
+                                      v-if="!isCheckboxMode && groupTagFilterTypesMap[tagGroup.id] && groupTagFilterStateCountMap[tagGroup.id] && groupTagFilterStateCountMap[tagGroup.id]![TransactionTagFilterState.Include] && groupTagFilterStateCountMap[tagGroup.id]![TransactionTagFilterState.Include] > 1 && TransactionTagFilterType.parse(groupTagFilterTypesMap[tagGroup.id]?.includeType as number)">
                         </f7-list-item>
                         <f7-list-item link="#"
                                       popover-open=".tag-filter-exclude-type-popover-menu"
                                       :title="tt(TransactionTagFilterType.parse(groupTagFilterTypesMap[tagGroup.id]?.excludeType as number)?.name as string)"
                                       @click="currentTransactionTagGroupId = tagGroup.id"
-                                      v-if="groupTagFilterTypesMap[tagGroup.id] && groupTagFilterStateCountMap[tagGroup.id] && groupTagFilterStateCountMap[tagGroup.id]![TransactionTagFilterState.Exclude] && groupTagFilterStateCountMap[tagGroup.id]![TransactionTagFilterState.Exclude] > 1 && TransactionTagFilterType.parse(groupTagFilterTypesMap[tagGroup.id]?.excludeType as number)">
+                                      v-if="!isCheckboxMode && groupTagFilterTypesMap[tagGroup.id] && groupTagFilterStateCountMap[tagGroup.id] && groupTagFilterStateCountMap[tagGroup.id]![TransactionTagFilterState.Exclude] && groupTagFilterStateCountMap[tagGroup.id]![TransactionTagFilterState.Exclude] > 1 && TransactionTagFilterType.parse(groupTagFilterTypesMap[tagGroup.id]?.excludeType as number)">
                         </f7-list-item>
-                        <f7-list-item link="#"
-                                      popover-open=".tag-filter-state-popover-menu"
-                                      :title="transactionTag.name"
-                                      :value="transactionTag.id"
-                                      :key="transactionTag.id"
-                                      :after="tt(tagFilterStateMap[transactionTag.id] === TransactionTagFilterState.Include ? 'Included' : tagFilterStateMap[transactionTag.id] === TransactionTagFilterState.Exclude ? 'Excluded' : 'Default')"
-                                      v-for="transactionTag in allVisibleTags[tagGroup.id]"
-                                      v-show="showHidden || !transactionTag.hidden"
-                                      @click="currentTransactionTagId = transactionTag.id">
-                            <template #media>
-                                <f7-icon class="transaction-tag-icon" f7="number">
-                                    <f7-badge color="gray" class="right-bottom-icon" v-if="transactionTag.hidden">
-                                        <f7-icon f7="eye_slash_fill"></f7-icon>
-                                    </f7-badge>
-                                </f7-icon>
-                            </template>
-                        </f7-list-item>
+                        <template :key="transactionTag.id" v-for="transactionTag in allVisibleTags[tagGroup.id]">
+                            <f7-list-item checkbox
+                                          :title="transactionTag.name"
+                                          :value="transactionTag.id"
+                                          :checked="isTagChecked(transactionTag)"
+                                          v-if="isCheckboxMode"
+                                          @change="updateTagSelected(transactionTag, $event.target.checked)">
+                                <template #media>
+                                    <f7-icon class="transaction-tag-icon" f7="number">
+                                        <f7-badge color="gray" class="right-bottom-icon" v-if="transactionTag.hidden">
+                                            <f7-icon f7="eye_slash_fill"></f7-icon>
+                                        </f7-badge>
+                                    </f7-icon>
+                                </template>
+                            </f7-list-item>
+                            <f7-list-item link="#"
+                                          popover-open=".tag-filter-state-popover-menu"
+                                          :title="transactionTag.name"
+                                          :value="transactionTag.id"
+                                          :after="tt(tagFilterStateMap[transactionTag.id] === TransactionTagFilterState.Include ? 'Included' : tagFilterStateMap[transactionTag.id] === TransactionTagFilterState.Exclude ? 'Excluded' : 'Default')"
+                                          v-else
+                                          @click="currentTransactionTagId = transactionTag.id">
+                                <template #media>
+                                    <f7-icon class="transaction-tag-icon" f7="number">
+                                        <f7-badge color="gray" class="right-bottom-icon" v-if="transactionTag.hidden">
+                                            <f7-icon f7="eye_slash_fill"></f7-icon>
+                                        </f7-badge>
+                                    </f7-icon>
+                                </template>
+                            </f7-list-item>
+                        </template>
                     </f7-list>
                 </f7-accordion-content>
             </f7-accordion-item>
         </f7-block>
 
-        <f7-popover class="tag-filter-include-type-popover-menu">
+        <f7-popover class="tag-filter-include-type-popover-menu" v-if="!isCheckboxMode">
             <f7-list dividers>
                 <f7-list-item link="#" no-chevron popover-close
                               :title="tt(filterType.name)"
@@ -120,7 +134,7 @@
             </f7-list>
         </f7-popover>
 
-        <f7-popover class="tag-filter-exclude-type-popover-menu">
+        <f7-popover class="tag-filter-exclude-type-popover-menu" v-if="!isCheckboxMode">
             <f7-list dividers>
                 <f7-list-item link="#" no-chevron popover-close
                               :title="tt(filterType.name)"
@@ -135,7 +149,7 @@
             </f7-list>
         </f7-popover>
 
-        <f7-popover class="tag-filter-state-popover-menu">
+        <f7-popover class="tag-filter-state-popover-menu" v-if="!isCheckboxMode">
             <f7-list dividers>
                 <f7-list-item link="#" no-chevron popover-close
                               :title="state.displayName"
@@ -155,7 +169,12 @@
         </f7-popover>
 
         <f7-actions close-by-outside-click close-on-escape :opened="showMoreActionSheet" @actions:closed="showMoreActionSheet = false">
-            <f7-actions-group>
+            <f7-actions-group v-if="isCheckboxMode">
+                <f7-actions-button :class="{ 'disabled': !hasAnyVisibleTag }" @click="selectAllTags">{{ tt('Select All') }}</f7-actions-button>
+                <f7-actions-button :class="{ 'disabled': !hasAnyVisibleTag }" @click="selectNoneTags">{{ tt('Select None') }}</f7-actions-button>
+                <f7-actions-button :class="{ 'disabled': !hasAnyVisibleTag }" @click="selectInvertTags">{{ tt('Invert Selection') }}</f7-actions-button>
+            </f7-actions-group>
+            <f7-actions-group v-else>
                 <f7-actions-button :class="{ 'disabled': !hasAnyVisibleTag }" @click="setAllTagsState(TransactionTagFilterState.Include)">{{ tt('Set All to Included') }}</f7-actions-button>
                 <f7-actions-button :class="{ 'disabled': !hasAnyVisibleTag }" @click="setAllTagsState(TransactionTagFilterState.Default)">{{ tt('Set All to Default') }}</f7-actions-button>
                 <f7-actions-button :class="{ 'disabled': !hasAnyVisibleTag }" @click="setAllTagsState(TransactionTagFilterState.Exclude)">{{ tt('Set All to Excluded') }}</f7-actions-button>
@@ -221,6 +240,11 @@ const {
     hasAnyAvailableTag,
     hasAnyVisibleTag,
     loadFilterTagIds,
+    isTagChecked,
+    updateTagSelected,
+    selectAllTags,
+    selectNoneTags,
+    selectInvertTags,
     saveFilterTagIds
 } = useTransactionTagFilterSettingPageBase(props.f7route?.query?.['type'] ?? 'custom');
 
@@ -230,6 +254,7 @@ const loadingError = ref<unknown | null>(null);
 const currentTransactionTagGroupId = ref<string>('');
 const currentTransactionTagId = ref<string>('');
 const showMoreActionSheet = ref<boolean>(false);
+const isCheckboxMode = computed<boolean>(() => props.f7route?.query?.['type'] === 'statisticsDefault');
 
 const isCustomSelection = computed<boolean>(() => !props.f7route?.query?.['type'] && isDefined(props.customTagFilter));
 

@@ -218,7 +218,6 @@ const {
     loading,
     showHidden,
     filterContent,
-    filterTagIds,
     tagFilterStateMap,
     groupTagFilterTypesMap,
     title,
@@ -230,6 +229,11 @@ const {
     hasAnyAvailableTag,
     hasAnyVisibleTag,
     loadFilterTagIds,
+    isTagChecked,
+    updateTagSelected: updateTagSelectedInBase,
+    selectAllTags: selectAllTagsInBase,
+    selectNoneTags: selectNoneTagsInBase,
+    selectInvertTags: selectInvertTagsInBase,
     saveFilterTagIds
 } = useTransactionTagFilterSettingPageBase(props.type);
 
@@ -262,12 +266,8 @@ function init(): void {
 
 // === Checkbox mode functions (statisticsDefault) ===
 
-function isTagChecked(tag: TransactionTag): boolean {
-    return !filterTagIds.value[tag.id];
-}
-
 function updateTagSelected(tag: TransactionTag, value: boolean | null): void {
-    filterTagIds.value[tag.id] = !value;
+    updateTagSelectedInBase(tag, value);
 
     if (props.autoSave) {
         save();
@@ -275,11 +275,7 @@ function updateTagSelected(tag: TransactionTag, value: boolean | null): void {
 }
 
 function selectAllTags(): void {
-    for (const tags of values(allVisibleTags.value)) {
-        for (const tag of tags) {
-            filterTagIds.value[tag.id] = false;
-        }
-    }
+    selectAllTagsInBase();
 
     if (props.autoSave) {
         save();
@@ -287,11 +283,7 @@ function selectAllTags(): void {
 }
 
 function selectNoneTags(): void {
-    for (const tags of values(allVisibleTags.value)) {
-        for (const tag of tags) {
-            filterTagIds.value[tag.id] = true;
-        }
-    }
+    selectNoneTagsInBase();
 
     if (props.autoSave) {
         save();
@@ -299,11 +291,7 @@ function selectNoneTags(): void {
 }
 
 function selectInvertTags(): void {
-    for (const tags of values(allVisibleTags.value)) {
-        for (const tag of tags) {
-            filterTagIds.value[tag.id] = !filterTagIds.value[tag.id];
-        }
-    }
+    selectInvertTagsInBase();
 
     if (props.autoSave) {
         save();

@@ -275,20 +275,21 @@ type TransactionListInMonthByPageRequest struct {
 
 // TransactionAllListRequest represents all parameters of all transaction listing request
 type TransactionAllListRequest struct {
-	Type             TransactionType `form:"type" binding:"min=0,max=4"`
-	CategoryIds      string          `form:"category_ids"`
-	AccountIds       string          `form:"account_ids"`
-	TagFilter        string          `form:"tag_filter" binding:"validTagFilter"`
-	AmountFilter     string          `form:"amount_filter" binding:"validAmountFilter"`
-	Keyword          string          `form:"keyword"`
-	MatchMode        core.MatchMode  `form:"match_mode" binding:"min=0,max=1"`
-	MustHavePictures bool            `form:"must_have_pictures"`
-	StartTime        int64           `form:"start_time" binding:"min=0"`
-	EndTime          int64           `form:"end_time" binding:"min=0"`
-	WithPictures     bool            `form:"with_pictures"`
-	TrimAccount      bool            `form:"trim_account"`
-	TrimCategory     bool            `form:"trim_category"`
-	TrimTag          bool            `form:"trim_tag"`
+	Type                   TransactionType `form:"type" binding:"min=0,max=4"`
+	CategoryIds            string          `form:"category_ids"`
+	AccountIds             string          `form:"account_ids"`
+	TagFilter              string          `form:"tag_filter" binding:"validTagFilter"`
+	AmountFilter           string          `form:"amount_filter" binding:"validAmountFilter"`
+	Keyword                string          `form:"keyword"`
+	MatchMode              core.MatchMode  `form:"match_mode" binding:"min=0,max=1"`
+	MustHavePictures       bool            `form:"must_have_pictures"`
+	StartTime              int64           `form:"start_time" binding:"min=0"`
+	EndTime                int64           `form:"end_time" binding:"min=0"`
+	UseTransactionTimezone bool            `form:"use_transaction_timezone"`
+	WithPictures           bool            `form:"with_pictures"`
+	TrimAccount            bool            `form:"trim_account"`
+	TrimCategory           bool            `form:"trim_category"`
+	TrimTag                bool            `form:"trim_tag"`
 }
 
 // TransactionReconciliationStatementRequest represents all parameters of transaction reconciliation statement request

@@ -1,7 +1,9 @@
 <template>
     <f7-page @page:afterin="onPageAfterIn" @page:beforeout="onPageBeforeOut">
         <f7-navbar>
-            <div class="left"><i class="icon icon-back" style="padding: 0 12px" @click="back()"></i></div>
+            <f7-nav-left :class="{ 'disabled': loading }">
+                <f7-link icon-f7="chevron_left" :text="tt('Back')" @click="back" />
+            </f7-nav-left>
             <f7-nav-title :title="tt(title)"></f7-nav-title>
             <f7-nav-right :class="{ 'navbar-compact-icons': true, 'disabled': loading }" v-if="mode !== TransactionEditPageMode.View || transaction.type !== TransactionType.ModifyBalance">
                 <f7-link icon-f7="ellipsis" :aria-label="tt('More')" @click="showMoreActionSheet = true"></f7-link>
@@ -569,7 +571,7 @@ import {
 } from '@/lib/datetime.ts';
 import { generateRandomUUID } from '@/lib/misc.ts';
 import { getTransactionPrimaryCategoryName, getTransactionSecondaryCategoryName } from '@/lib/category.ts';
-import { type SetTransactionOptions } from '@/lib/transaction.ts';
+import { type SetTransactionOptions, hasTransactionListPageInHistory } from '@/lib/transaction.ts';
 import {
     isTransactionFromAITextRecognitionEnabled,
     isTransactionPicturesEnabled,
@@ -923,13 +925,9 @@ function getFontClassByAmount(amount: number): string {
 }
 
 function back(): void {
-    console.log(props.f7router.history)
-
-    if (props.f7router.history.includes('/transaction/list')) {
-        console.log("back");
+    if (hasTransactionListPageInHistory(props.f7router.history)) {
         props.f7router.back();
     } else {
-        console.log("home");
         props.f7router.clearPreviousHistory();
         props.f7router.navigate('/', {
             animate: true,

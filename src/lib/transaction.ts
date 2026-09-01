@@ -32,6 +32,10 @@ export interface SetTransactionOptions {
     comment?: string;
 }
 
+export function hasTransactionListPageInHistory(history: string[]): boolean {
+    return history.some(url => url.split('?', 1)[0] === '/transaction/list');
+}
+
 export function* allTransactionPictures(transactions: Transaction[]): Iterable<[Transaction, TransactionPictureInfoBasicResponse]> {
     for (const transaction of transactions) {
         if (transaction.pictures) {

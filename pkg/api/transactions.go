@@ -365,6 +365,20 @@ func (a *TransactionsApi) TransactionListAllHandler(c *core.WebContext) (any, *e
 
 	maxTransactionTime := int64(math.MaxInt64)
 	minTransactionTime := int64(0)
+	startLocalDateTime := int64(0)
+	endLocalDateTime := int64(0)
+
+	if transactionAllListReq.UseTransactionTimezone {
+		if transactionAllListReq.StartTime > 0 {
+			startLocalDateTime = utils.FormatUnixTimeToNumericLocalDateTime(transactionAllListReq.StartTime, clientTimezone)
+			transactionAllListReq.StartTime = utils.GetMinUnixTimeWithSameLocalDateTime(transactionAllListReq.StartTime, utils.GetTimezoneOffsetMinutes(transactionAllListReq.StartTime, clientTimezone))
+		}
+
+		if transactionAllListReq.EndTime > 0 {
+			endLocalDateTime = utils.FormatUnixTimeToNumericLocalDateTime(transactionAllListReq.EndTime, clientTimezone)
+			transactionAllListReq.EndTime = utils.GetMaxUnixTimeWithSameLocalDateTime(transactionAllListReq.EndTime, utils.GetTimezoneOffsetMinutes(transactionAllListReq.EndTime, clientTimezone))
+		}
+	}
 
 	if transactionAllListReq.EndTime > 0 {
 		maxTransactionTime = utils.GetMaxTransactionTimeFromUnixTime(transactionAllListReq.EndTime)
@@ -379,6 +393,23 @@ func (a *TransactionsApi) TransactionListAllHandler(c *core.WebContext) (any, *e
 	if err != nil {
 		log.Errorf(c, "[transactions.TransactionListAllHandler] failed to get all transactions for user \"uid:%d\", because %s", uid, err.Error())
 		return nil, errs.Or(err, errs.ErrOperationFailed)
+	}
+
+	if transactionAllListReq.UseTransactionTimezone && (startLocalDateTime > 0 || endLocalDateTime > 0) {
+		filteredTransactions := make([]*models.Transaction, 0, len(allTransactions))
+
+		for _, transaction := range allTransactions {
+			transactionTimezone := time.FixedZone("Transaction Timezone", int(transaction.TimezoneUtcOffset)*60)
+			localDateTime := utils.FormatUnixTimeToNumericLocalDateTime(utils.GetUnixTimeFromTransactionTime(transaction.TransactionTime), transactionTimezone)
+
+			if (startLocalDateTime > 0 && localDateTime < startLocalDateTime) || (endLocalDateTime > 0 && localDateTime > endLocalDateTime) {
+				continue
+			}
+
+			filteredTransactions = append(filteredTransactions, transaction)
+		}
+
+		allTransactions = filteredTransactions
 	}
 
 	var accountMap map[int64]*models.Account

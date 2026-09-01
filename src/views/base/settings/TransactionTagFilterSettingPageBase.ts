@@ -233,6 +233,38 @@ export function useTransactionTagFilterSettingPageBase(type?: string) {
         return true;
     }
 
+    function isTagChecked(tag: TransactionTag): boolean {
+        return !filterTagIds.value[tag.id];
+    }
+
+    function updateTagSelected(tag: TransactionTag, checked: boolean | null): void {
+        filterTagIds.value[tag.id] = !checked;
+    }
+
+    function selectAllTags(): void {
+        for (const tags of values(allVisibleTags.value)) {
+            for (const tag of tags) {
+                filterTagIds.value[tag.id] = false;
+            }
+        }
+    }
+
+    function selectNoneTags(): void {
+        for (const tags of values(allVisibleTags.value)) {
+            for (const tag of tags) {
+                filterTagIds.value[tag.id] = true;
+            }
+        }
+    }
+
+    function selectInvertTags(): void {
+        for (const tags of values(allVisibleTags.value)) {
+            for (const tag of tags) {
+                filterTagIds.value[tag.id] = !filterTagIds.value[tag.id];
+            }
+        }
+    }
+
     function saveFilterTagIds(): [boolean, string] {
         if (type === 'statisticsDefault') {
             // Simple checkbox model: save Record<string, boolean>
@@ -331,6 +363,11 @@ export function useTransactionTagFilterSettingPageBase(type?: string) {
         hasAnyVisibleTag,
         // functions
         loadFilterTagIds,
+        isTagChecked,
+        updateTagSelected,
+        selectAllTags,
+        selectNoneTags,
+        selectInvertTags,
         saveFilterTagIds
     };
 }

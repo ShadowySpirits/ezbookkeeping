@@ -18,6 +18,7 @@ import type {
     YearMonthItems,
     SortableTransactionStatisticDataItem
 } from '@/models/transaction.ts';
+import type { TransactionTag } from '@/models/transaction_tag.ts';
 
 import {
     getAllMonthsStartAndEndUnixTimes,
@@ -25,6 +26,20 @@ import {
     getAllYearsStartAndEndUnixTimes,
     getAllFiscalYearsStartAndEndUnixTimes
 } from '@/lib/datetime.ts';
+
+export function getTransactionTagGroupIds(tagIds: string[], allTagsMap: Record<string, TransactionTag>): string[] {
+    const groupIds = new Set<string>();
+
+    for (const tagId of tagIds) {
+        const tag = allTagsMap[tagId];
+
+        if (tag) {
+            groupIds.add(tag.groupId);
+        }
+    }
+
+    return [...groupIds];
+}
 
 export function sortStatisticsItems<T extends SortableTransactionStatisticDataItem>(items: T[], sortingType: number): void {
     if (sortingType === ChartSortingType.DisplayOrder.type) {

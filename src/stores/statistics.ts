@@ -18,6 +18,7 @@ import { IconType } from '@/core/icon.ts';
 import type { CategoricalChartSourceDataItem, TrendsChartSourceDataItem } from '@/core/chart.ts';
 import { CategoryType } from '@/core/category.ts';
 import {
+    TransactionType,
     TransactionRelatedAccountType,
     TransactionTagFilterType
 } from '@/core/transaction.ts';
@@ -89,7 +90,7 @@ import {
 } from '@/lib/datetime.ts';
 import { getFinalAccountIdsByFilteredAccountIds } from '@/lib/account.ts';
 import { getFinalCategoryIdsByFilteredCategoryIds } from '@/lib/category.ts';
-import { sortStatisticsItems } from '@/lib/statistics.ts';
+import { getTransactionTagGroupIds, sortStatisticsItems } from '@/lib/statistics.ts';
 import logger from '@/lib/logger.ts';
 import services from '@/lib/services.ts';
 
@@ -625,8 +626,8 @@ export const useStatisticsStore = defineStore('statistics', () => {
         };
     });
 
-    const transactionTagGroupStatisticsDataWithInfo = computed<TransactionInfoResponse[]>(() => {
-        if (categoricalAnalysisChartDataCategory.value !== 'tagGroup') {
+    const transactionTagStatisticsDataWithInfo = computed<TransactionInfoResponse[]>(() => {
+        if (categoricalAnalysisChartDataCategory.value !== 'tagGroup' && categoricalAnalysisChartDataCategory.value !== 'tag') {
             return [];
         }
 
@@ -741,10 +742,10 @@ export const useStatisticsStore = defineStore('statistics', () => {
             combinedData = accountTotalAmountAnalysisData.value;
         } else if (transactionStatisticsFilter.value.chartDataType === ChartDataType.ExpenseByTagGroup.type ||
             transactionStatisticsFilter.value.chartDataType === ChartDataType.IncomeByTagGroup.type) {
-            combinedData = getTagGroupCategoricalAnalysisData(transactionTagGroupStatisticsDataWithInfo.value, transactionStatisticsFilter.value);
+            combinedData = getTagGroupCategoricalAnalysisData(transactionTagStatisticsDataWithInfo.value, transactionStatisticsFilter.value);
         } else if (transactionStatisticsFilter.value.chartDataType === ChartDataType.ExpenseByTag.type ||
             transactionStatisticsFilter.value.chartDataType === ChartDataType.IncomeByTag.type) {
-            combinedData = getTagCategoricalAnalysisData(transactionTagGroupStatisticsDataWithInfo.value, transactionStatisticsFilter.value);
+            combinedData = getTagCategoricalAnalysisData(transactionTagStatisticsDataWithInfo.value, transactionStatisticsFilter.value);
         } else if (transactionStatisticsFilter.value.chartDataType === ChartDataType.TotalAssetsByCurrency.type ||
             transactionStatisticsFilter.value.chartDataType === ChartDataType.TotalLiabilitiesByCurrency.type) {
             combinedData = currencyTotalAmountAnalysisData.value;
@@ -1885,15 +1886,20 @@ export const useStatisticsStore = defineStore('statistics', () => {
 
     function getTransactionListPageParams(analysisType: StatisticsAnalysisType, itemId: string, dateRange?: TimeRangeAndDateType): string {
         const querys: string[] = [];
+        let tagFilter = transactionStatisticsFilter.value.tagFilter;
 
         if (transactionStatisticsFilter.value.chartDataType === ChartDataType.IncomeByAccount.type
             || transactionStatisticsFilter.value.chartDataType === ChartDataType.IncomeByPrimaryCategory.type
             || transactionStatisticsFilter.value.chartDataType === ChartDataType.IncomeBySecondaryCategory.type
+            || transactionStatisticsFilter.value.chartDataType === ChartDataType.IncomeByTagGroup.type
+            || transactionStatisticsFilter.value.chartDataType === ChartDataType.IncomeByTag.type
             || transactionStatisticsFilter.value.chartDataType === ChartDataType.TotalIncome.type) {
             querys.push('type=2');
         } else if (transactionStatisticsFilter.value.chartDataType === ChartDataType.ExpenseByAccount.type
             || transactionStatisticsFilter.value.chartDataType === ChartDataType.ExpenseByPrimaryCategory.type
             || transactionStatisticsFilter.value.chartDataType === ChartDataType.ExpenseBySecondaryCategory.type
+            || transactionStatisticsFilter.value.chartDataType === ChartDataType.ExpenseByTagGroup.type
+            || transactionStatisticsFilter.value.chartDataType === ChartDataType.ExpenseByTag.type
             || transactionStatisticsFilter.value.chartDataType === ChartDataType.TotalExpense.type) {
             querys.push('type=3');
         }
@@ -1981,6 +1987,33 @@ export const useStatisticsStore = defineStore('statistics', () => {
             if (!isObjectEmpty(transactionStatisticsFilter.value.filterAccountIds)) {
                 querys.push('accountIds=' + getFinalAccountIdsByFilteredAccountIds(accountsStore.allAccountsMap, transactionStatisticsFilter.value.filterAccountIds));
             }
+        } else if (itemId && (transactionStatisticsFilter.value.chartDataType === ChartDataType.IncomeByTagGroup.type ||
+            transactionStatisticsFilter.value.chartDataType === ChartDataType.ExpenseByTagGroup.type ||
+            transactionStatisticsFilter.value.chartDataType === ChartDataType.IncomeByTag.type ||
+            transactionStatisticsFilter.value.chartDataType === ChartDataType.ExpenseByTag.type)
+        ) {
+            if (transactionStatisticsFilter.value.chartDataType === ChartDataType.IncomeByTagGroup.type ||
+                transactionStatisticsFilter.value.chartDataType === ChartDataType.ExpenseByTagGroup.type) {
+                const tags = transactionTagsStore.allTransactionTagsByGroupMap[itemId] || [];
+                const tagIds = tags.map(tag => tag.id);
+                const tagFilters = TransactionTagFilter.parse(tagFilter);
+                tagFilters.push(TransactionTagFilter.create(tagIds, TransactionTagFilterType.HasAny));
+                tagFilter = TransactionTagFilter.toTextualTagFilters(tagFilters);
+            } else if (itemId === 'none') {
+                tagFilter = TransactionTagFilter.TransactionNoTagFilterValue;
+            } else {
+                const tagFilters = TransactionTagFilter.parse(tagFilter);
+                tagFilters.push(TransactionTagFilter.create([itemId], TransactionTagFilterType.HasAny));
+                tagFilter = TransactionTagFilter.toTextualTagFilters(tagFilters);
+            }
+
+            if (!isObjectEmpty(transactionStatisticsFilter.value.filterCategoryIds)) {
+                querys.push('categoryIds=' + getFinalCategoryIdsByFilteredCategoryIds(transactionCategoriesStore.allTransactionCategoriesMap, transactionStatisticsFilter.value.filterCategoryIds));
+            }
+
+            if (!isObjectEmpty(transactionStatisticsFilter.value.filterAccountIds)) {
+                querys.push('accountIds=' + getFinalAccountIdsByFilteredAccountIds(accountsStore.allAccountsMap, transactionStatisticsFilter.value.filterAccountIds));
+            }
         } else if (!itemId) {
             if (!isObjectEmpty(transactionStatisticsFilter.value.filterCategoryIds)) {
                 querys.push('categoryIds=' + getFinalCategoryIdsByFilteredCategoryIds(transactionCategoriesStore.allTransactionCategoriesMap, transactionStatisticsFilter.value.filterCategoryIds));
@@ -1992,8 +2025,8 @@ export const useStatisticsStore = defineStore('statistics', () => {
         }
 
         if (analysisType === StatisticsAnalysisType.CategoricalAnalysis || analysisType === StatisticsAnalysisType.TrendAnalysis) {
-            if (transactionStatisticsFilter.value.tagFilter) {
-                querys.push('tagFilter=' + transactionStatisticsFilter.value.tagFilter);
+            if (tagFilter) {
+                querys.push('tagFilter=' + tagFilter);
             }
 
             if (transactionStatisticsFilter.value.keyword) {
@@ -2024,7 +2057,6 @@ export const useStatisticsStore = defineStore('statistics', () => {
 
     function loadCategoricalAnalysis({ force }: { force: boolean }): Promise<TransactionStatisticResponse> {
         return new Promise((resolve, reject) => {
-            // Always load both: pre-aggregated statistics AND raw transactions for tag analysis
             const statisticsPromise = services.getTransactionStatistics({
                 startTime: transactionStatisticsFilter.value.categoricalChartStartTime,
                 endTime: transactionStatisticsFilter.value.categoricalChartEndTime,
@@ -2034,7 +2066,9 @@ export const useStatisticsStore = defineStore('statistics', () => {
                 useTransactionTimezone: settingsStore.appSettings.statistics.defaultTimezoneType === TimezoneTypeForStatistics.TransactionTimezone.type
             });
 
-            const tagTransactionsPromise = loadTransactionListForTagGroupStatistics();
+            const tagTransactionsPromise = categoricalAnalysisChartDataCategory.value === 'tagGroup' || categoricalAnalysisChartDataCategory.value === 'tag'
+                ? loadTransactionListForTagGroupStatistics()
+                : Promise.resolve();
 
             Promise.all([statisticsPromise, tagTransactionsPromise]).then(([response]) => {
                 const data = response.data;
@@ -2161,6 +2195,16 @@ export const useStatisticsStore = defineStore('statistics', () => {
             const response = await services.getAllTransactions({
                 startTime: startTime,
                 endTime: endTime,
+                type: transactionStatisticsFilter.value.chartDataType === ChartDataType.ExpenseByTagGroup.type ||
+                    transactionStatisticsFilter.value.chartDataType === ChartDataType.ExpenseByTag.type
+                    ? TransactionType.Expense
+                    : TransactionType.Income,
+                categoryIds: getFinalCategoryIdsByFilteredCategoryIds(transactionCategoriesStore.allTransactionCategoriesMap, transactionStatisticsFilter.value.filterCategoryIds),
+                accountIds: getFinalAccountIdsByFilteredAccountIds(accountsStore.allAccountsMap, transactionStatisticsFilter.value.filterAccountIds),
+                tagFilter: transactionStatisticsFilter.value.tagFilter,
+                keyword: transactionStatisticsFilter.value.keyword,
+                matchMode: transactionStatisticsFilter.value.matchMode,
+                useTransactionTimezone: settingsStore.appSettings.statistics.defaultTimezoneType === TimezoneTypeForStatistics.TransactionTimezone.type,
                 withPictures: false
             });
 
@@ -2187,7 +2231,6 @@ export const useStatisticsStore = defineStore('statistics', () => {
             };
         }
 
-        const excludedGroupIds = getExcludedTagGroupIds();
         const allDataItems: Record<string, WritableTransactionCategoricalAnalysisDataItem> = {};
         let totalAmount: BigDecimal = BIG_DECIMAL_ZERO;
         let totalNonNegativeAmount: BigDecimal = BIG_DECIMAL_ZERO;
@@ -2227,48 +2270,22 @@ export const useStatisticsStore = defineStore('statistics', () => {
             }
 
             // Full attribution: each tag group receives the full transaction amount.
-            if (!item.tagIds || item.tagIds.length === 0) {
-                if (!excludedGroupIds.has('0')) {
-                    const group = transactionTagsStore.allTransactionTagGroupsMap['0'];
+            const groupIds = getTransactionTagGroupIds(item.tagIds || [], transactionTagsStore.allTransactionTagsMap);
 
-                    addTagGroupItem(
-                        allDataItems,
-                        '0',
-                        group?.name || 'Default Group',
-                        amountInDefaultCurrency,
-                        group
-                    );
-                    totalAmount = totalAmount.add(amountInDefaultCurrency);
+            for (const groupId of groupIds) {
+                const group = transactionTagsStore.allTransactionTagGroupsMap[groupId];
 
-                    if (amountInDefaultCurrency.isPositive()) {
-                        totalNonNegativeAmount = totalNonNegativeAmount.add(amountInDefaultCurrency);
-                    }
-                }
-            } else {
-                const processedGroups = new Set<string>();
+                addTagGroupItem(
+                    allDataItems,
+                    groupId,
+                    group?.name || 'Default Group',
+                    amountInDefaultCurrency,
+                    group
+                );
+                totalAmount = totalAmount.add(amountInDefaultCurrency);
 
-                for (const tagId of item.tagIds) {
-                    const tag = transactionTagsStore.allTransactionTagsMap[tagId];
-                    const groupId = tag?.groupId || '0';
-
-                    if (!processedGroups.has(groupId) && !excludedGroupIds.has(groupId)) {
-                        const group = transactionTagsStore.allTransactionTagGroupsMap[groupId];
-
-                        addTagGroupItem(
-                            allDataItems,
-                            groupId,
-                            group?.name || 'Default Group',
-                            amountInDefaultCurrency,
-                            group
-                        );
-                        totalAmount = totalAmount.add(amountInDefaultCurrency);
-
-                        if (amountInDefaultCurrency.isPositive()) {
-                            totalNonNegativeAmount = totalNonNegativeAmount.add(amountInDefaultCurrency);
-                        }
-
-                        processedGroups.add(groupId);
-                    }
+                if (amountInDefaultCurrency.isPositive()) {
+                    totalNonNegativeAmount = totalNonNegativeAmount.add(amountInDefaultCurrency);
                 }
             }
         }
@@ -2278,36 +2295,6 @@ export const useStatisticsStore = defineStore('statistics', () => {
             totalNonNegativeAmount,
             items: allDataItems
         };
-    }
-
-    function getExcludedTagGroupIds(): Set<string> {
-        const defaultTagFilter = settingsStore.appSettings.statistics.defaultTagFilter;
-        const excludedGroupIds = new Set<string>();
-
-        if (!defaultTagFilter || Object.keys(defaultTagFilter).length === 0) {
-            return excludedGroupIds;
-        }
-
-        for (const [groupId, tags] of Object.entries(transactionTagsStore.allTransactionTagsByGroupMap)) {
-            if (!tags || tags.length === 0) {
-                continue;
-            }
-
-            let allExcluded = true;
-
-            for (const tag of tags) {
-                if (!defaultTagFilter[tag.id]) {
-                    allExcluded = false;
-                    break;
-                }
-            }
-
-            if (allExcluded) {
-                excludedGroupIds.add(groupId);
-            }
-        }
-
-        return excludedGroupIds;
     }
 
     function getTagCategoricalAnalysisData(
@@ -2322,7 +2309,6 @@ export const useStatisticsStore = defineStore('statistics', () => {
             };
         }
 
-        const excludedGroupIds = getExcludedTagGroupIds();
         const allDataItems: Record<string, WritableTransactionCategoricalAnalysisDataItem> = {};
         let totalAmount: BigDecimal = BIG_DECIMAL_ZERO;
         let totalNonNegativeAmount: BigDecimal = BIG_DECIMAL_ZERO;
@@ -2391,12 +2377,6 @@ export const useStatisticsStore = defineStore('statistics', () => {
                 const tag = transactionTagsStore.allTransactionTagsMap[tagId];
 
                 if (!tag) {
-                    continue;
-                }
-
-                const groupId = tag.groupId || '0';
-
-                if (excludedGroupIds.has(groupId)) {
                     continue;
                 }
 

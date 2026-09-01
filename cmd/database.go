@@ -247,3 +247,30 @@ func createTransactionCommentFullTextIndex(c *core.CliContext) error {
 
 	return nil
 }
+
+func detectTransactionCommentFullTextSearchAvailability(c *core.CliContext) error {
+	db := datastore.Container.UserDataStore.Get(0)
+	db.SetTransactionCommentFullTextSearchEnabled(false)
+
+	if db.DatabaseType() != settings.PostgresDbType {
+		return nil
+	}
+
+	sess := db.NewSession(c)
+	defer sess.Close()
+
+	results, err := sess.QueryString(`
+		SELECT CASE WHEN
+			to_regclass('idx_transaction_comment_fts') IS NOT NULL
+			AND EXISTS (SELECT 1 FROM pg_ts_config WHERE cfgname = 'zhcfg')
+		THEN 1 ELSE 0 END AS enabled
+	`)
+
+	if err != nil {
+		return err
+	}
+
+	enabled := len(results) > 0 && results[0]["enabled"] == "1"
+	db.SetTransactionCommentFullTextSearchEnabled(enabled)
+	return nil
+}
