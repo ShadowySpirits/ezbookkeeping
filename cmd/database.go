@@ -158,6 +158,14 @@ func updateAllDatabaseTablesStructure(c *core.CliContext) error {
 
 	log.BootInfof(c, "[database.updateAllDatabaseTablesStructure] user custom icon table maintained successfully")
 
+	err = datastore.Container.UserDataStore.SyncStructs(new(models.ImportPreset))
+
+	if err != nil {
+		return err
+	}
+
+	log.BootInfof(c, "[database.updateAllDatabaseTablesStructure] user import preset table maintained successfully")
+
 	err = datastore.Container.UserDataStore.SyncStructs(new(models.UserCustomExchangeRate))
 
 	if err != nil {
@@ -256,10 +264,7 @@ func detectTransactionCommentFullTextSearchAvailability(c *core.CliContext) erro
 		return nil
 	}
 
-	sess := db.NewSession(c)
-	defer sess.Close()
-
-	results, err := sess.QueryString(`
+	results, err := db.QueryString(c, `
 		SELECT CASE WHEN
 			to_regclass('idx_transaction_comment_fts') IS NOT NULL
 			AND EXISTS (SELECT 1 FROM pg_ts_config WHERE cfgname = 'zhcfg')
